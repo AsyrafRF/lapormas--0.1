@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LaporMas! — Portal laporan warga komplek perumahan</title>
+<meta name="description" content="LaporMas! adalah prototipe portal laporan masyarakat untuk komplek perumahan: warga melapor, admin memverifikasi, petugas keamanan menangani, Ketua RT memantau.">
+<meta name="theme-color" content="#f6f8f5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23176b50'/%3E%3Cpath d='M10 19v-4M16 23V9M22 21v-8' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#142b25;--mut:#51635b;--bg:#f6f8f5;--line:#dbe5de;--g:#176b50;--deep:#174e3b;--mint:#e6f2ec;--amb:#d99032}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'DM Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:Manrope,'DM Sans',sans-serif;letter-spacing:-.03em;line-height:1.15;margin:0;font-weight:800}
+p{margin:0}a{color:inherit}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+:focus-visible{outline:3px solid var(--amb);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px}.skip:focus{left:12px;background:#fff;padding:8px 14px;border-radius:8px;z-index:10}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:20px;height:76px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:800 20px Manrope,sans-serif;letter-spacing:-.05em;text-decoration:none}
+.brand b{color:var(--amb)}
+.mark{width:34px;height:34px;border-radius:11px;background:var(--g);display:inline-flex;align-items:center;justify-content:center;gap:3px;transform:rotate(-3deg)}
+.mark i{width:4px;border-radius:4px;background:#fff}
+.mark i:nth-child(1){height:11px;opacity:.75}.mark i:nth-child(2){height:18px}.mark i:nth-child(3){height:14px;opacity:.9}
+.links{display:flex;gap:28px;margin-left:auto;font-size:15px;font-weight:500}
+.links a{text-decoration:none;color:var(--mut)}.links a:hover{color:var(--g)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:13px 22px;font:700 15px/1 'DM Sans',sans-serif;background:var(--g);color:#fff;text-decoration:none;cursor:pointer;transition:background .15s}
+.btn:hover{background:#115a43}
+.btn.alt{background:transparent;color:var(--g);box-shadow:inset 0 0 0 1.5px #b4d0c1}
+.btn.alt:hover{background:var(--mint)}
+.btn.sm{padding:10px 16px;font-size:14px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:56px;align-items:center;padding:48px 0 96px}
+.tag{display:inline-flex;align-items:center;gap:9px;background:var(--mint);color:var(--deep);border-radius:99px;padding:6px 14px 6px 11px;font-size:14px;font-weight:700;margin-bottom:24px}
+.tag:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amb)}
+.hero h1{font-size:clamp(36px,5vw,58px);line-height:1.08;letter-spacing:-.045em}
+.lede{font-size:18px;color:var(--mut);max-width:46ch;margin:22px 0 32px}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+
+.ticket{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 70px rgba(20,60,45,.15);padding:26px}
+.t-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.t-head small{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.t-title{font:800 22px/1.2 Manrope,sans-serif;letter-spacing:-.03em}
+.chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{font-size:13px;padding:2px 10px;border-radius:99px;background:#eef3ef;color:#3e5148}
+.badge{flex:none;font-size:13px;font-weight:700;padding:5px 12px;border-radius:99px;white-space:nowrap;transition:background .3s,color .3s}
+.s-pending{background:#fff3dc;color:#8a5a12}.s-verified{background:#e8f1fa;color:#2c5f8d}.s-progress{background:#e4f2f4;color:#1f6572}.s-done{background:#e5f4ea;color:#1c6b43}
+.steps{list-style:none;margin:20px 0 0;padding:0}
+.steps li{position:relative;padding:0 0 14px 46px}
+.steps li:before{content:"";position:absolute;left:13px;top:34px;bottom:-4px;width:2px;background:var(--line)}
+.steps li:last-child:before{display:none}
+.steps li.done:before{background:var(--g)}
+.dot{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;color:#66776f}
+.steps li.done .dot{background:var(--g);border-color:var(--g);color:#fff}
+.steps li.cur .dot{border-color:var(--amb);box-shadow:0 0 0 4px #fbe9cc;color:var(--ink)}
+.steps li.cur.done .dot{border-color:var(--g);box-shadow:0 0 0 4px #cfe8da;color:#fff}
+.step{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border:0;padding:0;font:700 16px/28px 'DM Sans',sans-serif;color:#66776f;text-align:left;cursor:pointer}
+.step small{font:500 13px/28px 'DM Sans',sans-serif;color:var(--mut)}
+.steps li.done .step,.steps li.cur .step{color:var(--ink)}
+.body{display:none;margin:2px 0 0;font-size:15px;color:var(--mut)}
+.body span{display:block;margin-top:8px;font-size:13px}
+.cur .body{display:block}
+.t-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:6px;padding-top:18px}
+.t-foot p{font-size:13px;color:var(--mut);max-width:30ch;line-height:1.5}
+
+.sec{padding:88px 0}
+.roles{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:56px;align-items:start}
+.roles>div:first-child{position:sticky;top:28px}
+h2.big{font-size:clamp(28px,3.6vw,40px)}
+.lead{color:var(--mut);margin-top:16px;max-width:38ch}
+.rows{margin:0;border-top:2px solid var(--deep)}
+.rows>div{display:grid;grid-template-columns:170px 1fr;gap:24px;padding:26px 0;border-bottom:1px solid var(--line)}
+.rows dt{font:800 21px Manrope,sans-serif;letter-spacing:-.03em}
+.rows dd{margin:0;color:var(--mut)}
+.rows dd b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+
+.try{background:var(--deep);color:#fff;padding:88px 0}
+.try-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:start}
+.try p{color:#cfe3d8}
+.try .lead{margin:16px 0 26px;max-width:46ch;color:#cfe3d8}
+.code{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#0f3a2b;border-radius:12px;padding:16px 18px;font-size:15px}
+.code code{line-height:1.8}
+.copy{border:1px solid #4f8a72;background:transparent;color:#fff;border-radius:8px;padding:8px 14px;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
+.copy:hover{background:#1d6a4e}
+.try h3{font-size:20px;margin:36px 0 14px}
+.try ol{margin:0;padding-left:22px;color:#e4f0e9}
+.try li{margin-bottom:8px;padding-left:4px}
+.try li::marker{color:#e9b65e;font-weight:700}
+.acc{background:#fff;color:var(--ink);border-radius:16px;padding:26px}
+.acc h3{color:var(--ink);margin:0 0 6px;font-size:20px}
+.acc .small{color:var(--mut);font-size:14px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:14px 0}
+th{font-size:13px;font-weight:700;color:var(--mut);text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:12px 10px 12px 0;border-bottom:1px solid #eef2ef;font-size:15px;white-space:nowrap}
+td:first-child{font-weight:700}
+
+.lim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px}
+.lim h2,.lim .lead{grid-column:1/-1}
+.lim .lead{max-width:62ch;margin:14px 0 34px}
+.lim h3{font-size:18px;margin-bottom:12px}
+.lim ul{margin:0;padding:0;list-style:none}
+.lim li{position:relative;padding:10px 0 10px 28px;border-top:1px solid var(--line)}
+.lim li:before{position:absolute;left:4px;font-weight:800}
+.yes li:before{content:"✓";color:var(--g)}
+.no li:before{content:"–";color:#a0652a}
+
+.foot{border-top:1px solid var(--line);padding:56px 0 44px}
+.foot-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px}
+.foot p{color:var(--mut);margin-top:16px;max-width:40ch}
+.foot h3{font-size:17px;margin-bottom:14px}
+.team{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
+.team div{min-width:0}
+.team .first{grid-column:1/-1}
+.team dt{font-weight:700}
+.team dd{margin:0;font-size:14px;color:var(--mut)}
+
+@media(max-width:900px){
+.hero,.roles,.try-in,.foot-in{grid-template-columns:1fr;gap:40px}
+.roles>div:first-child{position:static}
+.links{display:none}
+.sec,.try{padding:64px 0}
+.hero{padding:28px 0 64px}
+}
+@media(max-width:600px){
+.rows>div{grid-template-columns:1fr;gap:6px}
+.lim{grid-template-columns:1fr}.lim .no{margin-top:28px}
+.team{grid-template-columns:1fr}
+.ticket{padding:20px}.t-head{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#utama">Lewati ke konten</a>
+
+<header class="wrap top">
+  <a class="brand" href="#" aria-label="LaporMas! beranda"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>LaporMas<b>!</b></span></a>
+  <nav class="links" aria-label="Navigasi utama"><a href="#peran">Peran</a><a href="#coba">Coba demo</a><a href="#batasan">Batasan</a><a href="#tim">Tim</a></nav>
+  <a class="btn sm js-app" href="#coba">Coba demo</a>
+</header>
+
+<main id="utama">
+  <section class="wrap hero">
+    <div>
+      <span class="tag">Prototipe 0.1 dari Politeknik Negeri Batam</span>
+      <h1>Dari aduan warga sampai selesai, semuanya tercatat.</h1>
+      <p class="lede">LaporMas! adalah portal laporan untuk warga komplek perumahan. Warga melapor, admin memeriksa, petugas keamanan menindaklanjuti, dan Ketua RT memantau, dengan status yang terlihat di setiap tahap.</p>
+      <div class="acts"><a class="btn js-app" href="#coba">Coba demo</a><a class="btn alt" href="#peran">Kenali empat perannya</a></div>
+    </div>
+
+    <div class="ticket" id="sim">
+      <div class="t-head">
+        <div>
+          <small>Contoh laporan fiktif</small>
+          <p class="t-title">Lampu jalan Blok C padam</p>
+          <div class="chips"><span class="chip">Lingkungan &amp; fasilitas</span><span class="chip">Urgensi sedang</span></div>
+        </div>
+        <span class="badge s-pending" id="badge">Menunggu verifikasi</span>
+      </div>
+      <ol class="steps" id="steps"></ol>
+      <div class="t-foot">
+        <p>Ditolak admin? Pelapor memperbaiki, lalu laporan kembali ke tahap pertama.</p>
+        <button class="btn alt sm" id="next" type="button">Lanjut ke tahap berikutnya</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec roles" id="peran">
+    <div>
+      <h2 class="big">Empat peran, satu alur laporan</h2>
+      <p class="lead">Hak akses mengikuti peran. Laporan baru tampil ke warga setelah admin memverifikasinya, dan identitas pelapor disamarkan di daftar umum.</p>
+    </div>
+    <dl class="rows">
+      <div><dt>Masyarakat</dt><dd><b>Melapor dan memantau.</b>Mengisi judul, kategori, urgensi, lokasi, waktu, dan lampiran. Warga bisa mengubah atau menghapus laporannya sendiri dan menerima notifikasi saat statusnya berubah.</dd></div>
+      <div><dt>Admin</dt><dd><b>Memeriksa dan mengatur.</b>Memverifikasi atau menolak laporan dari antrean, mengelola akun, menerbitkan rekap bulanan, dan menghapus laporan.</dd></div>
+      <div><dt>Petugas keamanan</dt><dd><b>Menangani di lapangan.</b>Mengambil laporan yang sudah terverifikasi, lalu mencatat hasilnya. Setelah hasil disimpan, laporan berstatus selesai dan pelapor diberi tahu.</dd></div>
+      <div><dt>Ketua RT</dt><dd><b>Memantau dan mengarsipkan.</b>Melihat laporan terverifikasi dan rekap yang diterbitkan admin, lalu mengunduh datanya dalam format CSV.</dd></div>
+    </dl>
+  </section>
+
+  <section class="try" id="coba">
+    <div class="wrap try-in">
+      <div>
+        <h2 class="big">Coba sendiri dalam beberapa menit</h2>
+        <p class="lead">Proyek ini berjalan di komputer Anda dengan Node.js. Jalankan dua perintah berikut, lalu buka <code>http://localhost:3000</code>.</p>
+        <div class="code"><code>npm install<br>npm run dev</code><button class="copy" type="button" data-copy="npm install &amp;&amp; npm run dev">Salin</button></div>
+        <h3>Skenario demo yang disarankan</h3>
+        <ol>
+          <li>Masuk sebagai <code>warga</code>, lalu buat laporan baru.</li>
+          <li>Masuk sebagai <code>admin</code> dan verifikasi laporan itu di antrean.</li>
+          <li>Masuk sebagai <code>petugas</code>, lalu ambil laporan tersebut.</li>
+          <li>Buka detailnya dan tulis hasil penanganan.</li>
+          <li>Masuk lagi sebagai <code>warga</code> untuk melihat notifikasi dan status selesai.</li>
+          <li>Masuk sebagai <code>ketua.rt</code> untuk melihat laporan dan mengunduh CSV.</li>
+        </ol>
+      </div>
+      <div class="acc">
+        <h3>Akun demo</h3>
+        <p class="small">Halaman login juga punya tombol cepat untuk keempat akun.</p>
+        <div class="tw"><table>
+          <thead><tr><th>Peran</th><th>Username</th><th>Password</th></tr></thead>
+          <tbody>
+            <tr><td>Masyarakat</td><td><code>warga</code></td><td><code>warga123</code></td></tr>
+            <tr><td>Petugas keamanan</td><td><code>petugas</code></td><td><code>petugas123</code></td></tr>
+            <tr><td>Admin</td><td><code>admin</code></td><td><code>admin123</code></td></tr>
+            <tr><td>Ketua RT</td><td><code>ketua.rt</code></td><td><code>rt123</code></td></tr>
+          </tbody>
+        </table></div>
+        <p class="small">Untuk mengembalikan data awal, hapus key <code>lapormas-prototype-v01</code> di localStorage browser, lalu muat ulang halaman.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec lim" id="batasan">
+    <h2 class="big">Prototipe frontend, bukan sistem produksi</h2>
+    <p class="lead">Semua nama, akun, dan laporan adalah data fiktif yang tersimpan di browser. Jangan memasukkan data pribadi atau laporan sensitif yang sebenarnya.</p>
+    <div class="yes">
+      <h3>Sudah berjalan</h3>
+      <ul>
+        <li>Login untuk empat peran</li>
+        <li>Buat, ubah, hapus, verifikasi, tolak, tangani, dan selesaikan laporan</li>
+        <li>Notifikasi di dalam aplikasi</li>
+        <li>Kelola akun, rekap bulanan, dan ekspor CSV</li>
+      </ul>
+    </div>
+    <div class="no">
+      <h3>Belum ada</h3>
+      <ul>
+        <li>Backend, database, dan sinkronisasi antar perangkat</li>
+        <li>Autentikasi aman (password masih contoh)</li>
+        <li>Unggah file sungguhan (hanya nama file yang dicatat)</li>
+        <li>Push notification, email, SMS, peta, dan audit log</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="tim">
+  <div class="wrap foot-in">
+    <div>
+      <a class="brand" href="#"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>LaporMas<b>!</b></span></a>
+      <p>LaporMas! 0.1 — Dikembangkan oleh Tim TRPL1-005 Polibatam, Politeknik Negeri Batam.</p>
+      <p>Dibangun dengan Nuxt 3, Vue, dan TypeScript.</p>
+    </div>
+    <div>
+      <h3>Tim pengembang</h3>
+      <dl class="team">
+        <div class="first"><dt>Bagus Sofan Barori</dt><dd>Team Leader, 4342311014</dd></div>
+        <div><dt>Muhammad Ilham Rouuf</dt><dd>4342311021</dd></div>
+        <div><dt>Oktario Dhamardjati Ramadhan</dt><dd>4342311022</dd></div>
+        <div><dt>Daniel Charlie Samuel Siburian</dt><dd>4342311023</dd></div>
+        <div><dt>Asyraf Rais Fadhil</dt><dd>4342311026</dd></div>
+        <div><dt>Azim Nimrot Simanjuntak</dt><dd>4342311027</dd></div>
+      </dl>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Isi dengan alamat aplikasi LaporMas! yang sudah berjalan (mis. http://localhost:3000)
+// agar tombol "Coba demo" langsung membuka aplikasinya. Kosong = menuju bagian "Coba demo".
+const APP_URL='';
+if(APP_URL)document.querySelectorAll('.js-app').forEach(a=>{a.href=APP_URL;a.target='_blank';a.rel='noopener'});
+
+const S=[
+{n:'Menunggu verifikasi',c:'s-pending',w:'Warga',t:'Laporan terkirim. Admin belum memeriksanya, jadi belum tampil di daftar warga.',v:'pelapor dan admin'},
+{n:'Terverifikasi',c:'s-verified',w:'Admin',t:'Admin menyetujui laporan. Laporan masuk antrean petugas dan muncul di pantauan warga.',v:'semua warga, petugas, dan Ketua RT'},
+{n:'Ditangani',c:'s-progress',w:'Petugas',t:'Petugas mengambil laporan dan menindaklanjutinya di lapangan.',v:'semua warga, petugas, dan Ketua RT'},
+{n:'Selesai',c:'s-done',w:'Petugas',t:'Petugas mencatat hasil penanganan. Pelapor mendapat notifikasi dan laporan bisa masuk rekap bulanan.',v:'semua warga, petugas, dan Ketua RT'}
+];
+const ol=document.getElementById('steps'),bd=document.getElementById('badge'),nx=document.getElementById('next'),sim=document.getElementById('sim');
+let cur=0,timer;
+function draw(focus){
+  const last=S.length-1;
+  ol.innerHTML=S.map((s,i)=>{
+    const d=i<cur||(i===cur&&cur===last);
+    return `<li class="${d?'done ':''}${i===cur?'cur':''}"><span class="dot" aria-hidden="true">${d?'✓':i+1}</span><button class="step" type="button" data-i="${i}"${i===cur?' aria-current="step"':''}>${s.n}<small>${s.w}</small></button><p class="body">${s.t}<span>Terlihat oleh: ${s.v}</span></p></li>`;
+  }).join('');
+  bd.textContent=S[cur].n;bd.className='badge '+S[cur].c;
+  nx.textContent=cur===last?'Ulangi dari awal':'Lanjut ke tahap berikutnya';
+  if(focus)ol.querySelector('[aria-current]').focus();
+}
+const stop=()=>clearInterval(timer);
+ol.addEventListener('click',e=>{const b=e.target.closest('.step');if(b){stop();cur=+b.dataset.i;draw(true)}});
+nx.addEventListener('click',()=>{stop();cur=(cur+1)%S.length;draw()});
+sim.addEventListener('pointerenter',stop);
+draw();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  timer=setInterval(()=>{if(cur<S.length-1){cur++;draw()}else stop()},2400);
+}
+
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  try{
+    await navigator.clipboard.writeText(b.dataset.copy);
+    const t=b.dataset.l||(b.dataset.l=b.textContent);
+    b.textContent='Tersalin';setTimeout(()=>b.textContent=t,1600);
+  }catch(e){}
+}));
+</script>
+</body>
+</html>
